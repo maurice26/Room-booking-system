@@ -1,0 +1,306 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#159ed5">
+    <title>Sign in | AIC Kijabe Hospital Room Booking</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'rooms/images/aic-kijabe-favicon.png' %}?v=2">
+    <link rel="apple-touch-icon" href="{% static 'rooms/images/aic-kijabe-favicon.png' %}?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --blue: #087eae;
+            --aqua: #c9e4eb;
+            --charcoal: #4d4e52;
+            --ink: #26363d;
+            --muted: #6d7b80;
+            --white: #fff;
+            --line: #dce7e9;
+            --error: #a73535;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 28px;
+            display: grid;
+            place-items: center;
+            background: var(--aqua);
+            color: var(--ink);
+            font-family: 'DM Sans', 'Segoe UI', sans-serif;
+        }
+
+        .login-shell {
+            width: min(1120px, 100%);
+            min-height: 650px;
+            display: grid;
+            grid-template-columns: 1.04fr .96fr;
+            overflow: hidden;
+            background: var(--white);
+            border: 1px solid rgba(77, 78, 82, .08);
+            border-radius: 8px;
+            box-shadow: 0 24px 64px rgba(38, 54, 61, .14);
+            animation: arrive .55s ease-out both;
+        }
+
+        .brand-panel {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 48px;
+            padding: 52px 56px 40px;
+            overflow: hidden;
+            background-color: var(--blue);
+            color: var(--white);
+        }
+
+        .brand-panel::before {
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .075) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .075) 1px, transparent 1px);
+            background-size: 36px 36px;
+            content: '';
+            mask-image: linear-gradient(135deg, #000 0%, transparent 80%);
+        }
+
+        .brand-logo {
+            width: max-content;
+            max-width: 100%;
+            padding: 10px 14px;
+            background: var(--white);
+            border-radius: 7px;
+        }
+
+        .brand-logo img {
+            display: block;
+            width: 250px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .brand-copy { max-width: 430px; }
+
+        .eyebrow {
+            margin: 0 0 18px;
+            color: rgba(255, 255, 255, .84);
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        .brand-copy h1 {
+            max-width: 420px;
+            margin: 0;
+            font-size: 3.25rem;
+            font-weight: 700;
+            line-height: 1.08;
+        }
+
+        .brand-copy p {
+            max-width: 360px;
+            margin: 22px 0 0;
+            color: rgba(255, 255, 255, .9);
+            font-size: 1rem;
+            line-height: 1.65;
+        }
+
+        .brand-footer {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, .88);
+            font-size: .78rem;
+            font-weight: 600;
+        }
+
+        .brand-footer::before {
+            width: 30px;
+            height: 2px;
+            background: var(--aqua);
+            content: '';
+        }
+
+        .form-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 56px 64px;
+        }
+
+        .form-content { width: min(100%, 360px); }
+
+        .form-kicker {
+            margin: 0 0 10px;
+            color: var(--blue);
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .11em;
+            text-transform: uppercase;
+        }
+
+        .form-content h2 {
+            margin: 0;
+            color: var(--charcoal);
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .form-intro {
+            margin: 12px 0 34px;
+            color: var(--muted);
+            font-size: .95rem;
+            line-height: 1.6;
+        }
+
+        .field { margin-bottom: 20px; }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--charcoal);
+            font-size: .86rem;
+            font-weight: 700;
+        }
+
+        .field input {
+            width: 100%;
+            min-height: 50px;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            outline: none;
+            background: var(--white);
+            color: var(--ink);
+            font: inherit;
+            transition: border-color .16s ease, box-shadow .16s ease;
+        }
+
+        .field input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(21, 158, 213, .16);
+        }
+
+        .error-summary {
+            margin: 0 0 20px;
+            padding: 11px 13px;
+            border-left: 3px solid var(--error);
+            background: #fff3f1;
+            color: var(--error);
+            font-size: .88rem;
+        }
+
+        .error-summary ul { margin: 0; padding-left: 18px; }
+
+        .submit-button {
+            width: 100%;
+            min-height: 50px;
+            margin-top: 6px;
+            border: 0;
+            border-radius: 6px;
+            background: var(--charcoal);
+            color: var(--white);
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            transition: background-color .16s ease, transform .16s ease;
+        }
+
+        .submit-button:hover { background: #36383b; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(38, 54, 61, .18); }
+        .submit-button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+        .submit-button:active { transform: translateY(1px); }
+
+        .form-note {
+            margin: 24px 0 0;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .8rem;
+            line-height: 1.6;
+        }
+
+        @keyframes arrive {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 760px) {
+            body { padding: 16px; }
+            .login-shell { min-height: 0; grid-template-columns: 1fr; }
+            .brand-panel { min-height: 280px; gap: 34px; padding: 28px 30px; }
+            .brand-logo img { width: 190px; }
+            .brand-copy h1 { font-size: 2.35rem; }
+            .brand-copy p { margin-top: 12px; font-size: .92rem; }
+            .eyebrow { margin-bottom: 10px; }
+            .brand-footer { display: none; }
+            .form-panel { padding: 38px 30px 42px; }
+            .form-intro { margin-bottom: 26px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="login-shell">
+        <section class="brand-panel" aria-labelledby="welcome-title">
+            <div class="brand-logo">
+                <img src="{% static 'rooms/images/kijabe-logo.png' %}" alt="AIC Kijabe Hospital">
+            </div>
+            <div class="brand-copy">
+                <p class="eyebrow">AIC Kijabe Hospital Room Booking</p>
+                <h1 id="welcome-title">Make space for what matters.</h1>
+                <p>Classrooms and halls at AIC Kijabe Hospital Education.</p>
+            </div>
+            <div class="brand-footer">AIC Kijabe Hospital Room Booking</div>
+        </section>
+
+        <section class="form-panel" aria-labelledby="signin-title">
+            <div class="form-content">
+                <p class="form-kicker">Welcome</p>
+                <h2 id="signin-title">Sign in</h2>
+                <p class="form-intro">Use your staff account to open the room dashboard.</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="error-summary" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                    <div class="field">
+                        <label for="id_username">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="field">
+                        <label for="id_password">Password</label>
+                        {{ form.password }}
+                    </div>
+                    <button class="submit-button" type="submit">Continue to dashboard</button>
+                </form>
+
+                <p class="form-note">For account access, contact your system administrator.</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

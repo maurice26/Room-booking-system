@@ -1,0 +1,28 @@
+{% extends 'rooms/base.html' %}
+{% block title %}System management · AIC Kijabe Hospital Room Booking{% endblock %}
+{% block content %}
+<header class="kh-hero p-4 p-md-5 mb-4">
+    <p class="kh-eyebrow">Administrator workspace</p>
+    <h1 class="h2 mb-2">Manage the booking system</h1>
+    <p class="text-muted mb-0">Create, review, update, and remove system records. Role changes are managed from Users and roles.</p>
+</header>
+
+<div class="row g-3">
+    {% for card in resource_cards %}
+    <div class="col-sm-6 col-xl-4">
+        <section class="card h-100 interactive-card">
+            <div class="card-body d-flex flex-column">
+                <p class="kh-eyebrow mb-2">{{ card.title }}</p>
+                <h2 class="h4 mb-2">{{ card.count }}</h2>
+                <p class="text-muted">Manage {{ card.title|lower }} and their details.</p>
+                <div class="d-flex flex-wrap gap-2 mt-auto">
+                    <a class="btn btn-kh" href="{% url 'manage_resource' card.key %}">Open list</a>
+                    <a class="btn btn-outline-secondary" href="{% url 'manage_resource' card.key %}?add=1">Add new</a>
+                </div>
+            </div>
+        </section>
+    </div>
+    {% endfor %}
+</div>
+<p class="small text-muted mt-4 mb-0">For advanced settings, the existing <a href="/admin/">Django admin</a> remains available.</p>
+{% endblock %}

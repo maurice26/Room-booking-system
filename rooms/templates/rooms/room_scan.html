@@ -1,0 +1,257 @@
+{% extends 'rooms/base.html' %}
+{% block title %}{{ room.name }} · Status{% endblock %}
+{% block extra_head %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        window.setInterval(function () {
+            if (document.hidden || document.querySelector('.scan-attendance input:focus')) return;
+            window.location.reload();
+        }, 60000);
+    });
+</script>
+<style>
+    .scan-page {
+        width: min(100%, 1000px);
+        margin: 0 auto;
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+    .scan-hero {
+        margin-bottom: 12px;
+        padding: 16px;
+        border: 1px solid var(--kh-line);
+        border-left: 6px solid var(--kh-blue);
+        border-radius: 8px;
+        background: var(--kh-surface);
+    }
+    .scan-hero.is-in-use { border-left-color: #c0392b; }
+    .scan-hero.is-pending { border-left-color: #d29b16; }
+    .scan-hero h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+    .scan-room-meta { margin: 0; color: var(--kh-muted); font-size: 14px; }
+    .scan-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #e4f5ec;
+        color: #267c50;
+        font-size: 14px;
+        font-weight: 800;
+    }
+    .scan-status::before { width: 9px; height: 9px; border-radius: 50%; background: currentColor; content: ''; }
+    .is-in-use .scan-status { background: #fbe9e7; color: #a93226; }
+    .is-pending .scan-status { background: #fff4d6; color: #795b0b; }
+    .scan-booking-summary { margin: 10px 0 0; font-size: 14px; }
+    .scan-booking-summary p { margin: 0; }
+    .scan-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .scan-fact { min-width: 0; padding: 12px 8px; border: 1px solid var(--kh-line); border-radius: 8px; background: var(--kh-surface); text-align: center; }
+    .scan-fact strong { display: block; font-size: 18px; line-height: 1.2; overflow-wrap: anywhere; }
+    .scan-fact span { display: block; margin-top: 3px; color: var(--kh-muted); font-size: 12px; }
+    .scan-layout { display: grid; gap: 12px; }
+    .scan-card { margin-bottom: 12px; padding: 16px; border: 1px solid var(--kh-line); border-radius: 8px; background: #fff; }
+    .scan-card h2 { margin: 0 0 12px; color: var(--kh-charcoal); font-size: 17px; font-weight: 800; }
+    .scan-daynav { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .scan-daynav a { display: grid; min-height: 44px; place-items: center; border: 1px solid var(--kh-line); border-radius: 8px; background: #eef6f9; color: var(--kh-ink); font-size: 20px; font-weight: 700; text-decoration: none; }
+    .scan-daynav a:hover { border-color: var(--kh-blue); background: #dceff3; }
+    .scan-daylabel { text-align: center; line-height: 1.25; }
+    .scan-daylabel strong, .scan-daylabel span { display: block; }
+    .scan-daylabel span { margin-top: 3px; color: var(--kh-muted); font-size: 13px; }
+    .scan-bookings { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+    .scan-booked { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 8px; background: #fbe9e7; color: #8f3027; font-size: 14px; }
+    .scan-booked-pending { background: #fff4d6; color: #795b0b; }
+    .scan-booked time { flex: 0 0 auto; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .scan-booked-detail { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+    .scan-empty { margin: 0 0 14px; padding: 12px 14px; border-radius: 8px; background: #eef6f9; color: var(--kh-muted); font-size: 14px; }
+    .scan-subheading { margin: 16px 0 8px; font-size: 15px; font-weight: 800; }
+    .scan-slots { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .scan-slot { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--kh-line); border-radius: 8px; background: #fff; color: var(--kh-ink); text-decoration: none; }
+    .scan-slot:hover, .scan-slot:focus-visible { border-color: var(--kh-blue); background: #eef6f9; }
+    .scan-slot time { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .scan-slot span { color: var(--kh-blue-dark); font-size: 14px; font-weight: 800; }
+    .scan-facilities { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scan-facility { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--kh-line); border-radius: 999px; background: #eef6f9; color: #315963; font-size: 13px; font-weight: 700; }
+    .scan-facility i { color: var(--kh-blue-dark); font-size: 15px; line-height: 1; }
+    .scan-details { margin: 14px 0 0; }
+    .scan-details div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--kh-line); font-size: 14px; }
+    .scan-details dt { color: var(--kh-muted); }
+    .scan-details dd { margin: 0; text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+    .scan-cta { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--kh-line); background: #fff; }
+    .scan-cta-inner { display: flex; max-width: 1000px; align-items: center; gap: 12px; margin: 0 auto; }
+    .scan-cta-info { flex: 1; min-width: 0; color: var(--kh-muted); font-size: 12px; line-height: 1.3; }
+    .scan-cta-info strong { display: block; color: var(--kh-ink); font-size: 14px; }
+    .scan-book-button { display: inline-flex; min-height: 50px; flex: 1; align-items: center; justify-content: center; padding: 0 16px; border: 0; border-radius: 8px; background: var(--kh-blue); color: #fff; font-weight: 800; text-align: center; text-decoration: none; transition: background-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+    .scan-cta .scan-book-button:hover,
+    .scan-cta .scan-book-button:focus-visible,
+    .scan-cta .scan-book-button:active { color: #fff; }
+    .scan-cta .scan-book-button:hover { background: var(--kh-blue-dark); box-shadow: 0 4px 12px rgba(8, 126, 174, .24); transform: translateY(-1px); }
+    .scan-cta .scan-book-button:focus-visible { outline: 3px solid var(--kh-blue-dark); outline-offset: 3px; }
+    .scan-cta .scan-book-button:active { background: var(--kh-blue-dark); transform: translateY(1px); }
+    .scan-attendance input { width: 100%; }
+    @media (min-width: 860px) {
+        .scan-page { padding-bottom: 0; }
+        .scan-hero { padding: 24px; }
+        .scan-hero h1 { font-size: 30px; }
+        .scan-fact strong { font-size: 22px; }
+        .scan-layout { grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); align-items: start; gap: 16px; }
+        .scan-cta { position: static; padding: 0; border: 0; background: transparent; }
+        .scan-cta-inner { display: block; }
+        .scan-cta-info { display: none; }
+        .scan-book-button { width: 100%; }
+    }
+</style>
+{% endblock %}
+{% block page_back %}
+<nav class="page-back" aria-label="Back navigation">
+    <a class="back-link" data-history-back href="{% if request.user.is_authenticated %}{% url 'room_list' %}{% else %}{% url 'home' %}{% endif %}"><span class="back-arrow" aria-hidden="true">&larr;</span>{% if request.user.is_authenticated %}Back to rooms{% else %}Back to rooms{% endif %}</a>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="scan-page">
+    <header class="scan-hero{% if current_booking %} is-in-use{% elif current_pending_booking %} is-pending{% endif %}">
+        <h1>{{ room.name }}</h1>
+        <p class="scan-room-meta">{{ room.code }}{% if room.building %} · {{ room.building }}{% endif %}{% if room.floor %} · {{ room.floor }}{% endif %}</p>
+        {% if current_booking %}
+        <span class="scan-status">In use now</span>
+        <div class="scan-booking-summary">
+            <p><strong>{{ current_booking.start_time|date:"g:i A" }}–{{ current_booking.end_time|date:"g:i A" }}</strong></p>
+            <p>Booked by <strong>{{ current_booking.booked_by_name }}</strong>{% if current_booking.purpose %} · {{ current_booking.purpose }}{% endif %}</p>
+        </div>
+        {% elif current_pending_booking %}
+        <span class="scan-status">Awaiting approval</span>
+        <div class="scan-booking-summary">
+            <p><strong>{{ current_pending_booking.start_time|date:"g:i A" }}–{{ current_pending_booking.end_time|date:"g:i A" }}</strong></p>
+        </div>
+        {% else %}
+        <span class="scan-status">Available now</span>
+        {% if next_booking %}
+        <div class="scan-booking-summary">
+            <p><strong>Next booking:</strong> {{ next_booking.start_time|date:"D, d M Y" }} · {{ next_booking.start_time|date:"g:i A" }}–{{ next_booking.end_time|date:"g:i A" }}</p>
+            <p>Booked by <strong>{{ next_booking.booked_by_name }}</strong>{% if next_booking.purpose %} · {{ next_booking.purpose }}{% endif %}</p>
+        </div>
+        {% else %}
+        <p class="scan-booking-summary">No bookings scheduled after this.</p>
+        {% endif %}
+        {% endif %}
+    </header>
+
+    <section class="scan-facts" aria-label="Room facts">
+        <div class="scan-fact"><strong>{{ room.capacity }}</strong><span>Capacity</span></div>
+        <div class="scan-fact"><strong>{{ room.get_seat_type_display }}</strong><span>Seating</span></div>
+        <div class="scan-fact"><strong>{{ room.resource_list|length }}</strong><span>Facilities</span></div>
+    </section>
+
+    <div class="scan-layout">
+        <div>
+            <section class="scan-card" aria-labelledby="schedule-title">
+                <h2 id="schedule-title">Pick a time</h2>
+                <nav class="scan-daynav" aria-label="Change schedule date">
+                    <a href="?date={{ prev_date|date:'Y-m-d' }}" aria-label="Previous day">&lsaquo;</a>
+                    <div class="scan-daylabel">
+                        <strong>{% if view_date == now.date %}Today{% elif view_date == next_date %}Tomorrow{% else %}{{ view_date|date:"l" }}{% endif %}</strong>
+                        <span>{{ view_date|date:"l, d F Y" }}</span>
+                    </div>
+                    <a href="?date={{ next_date|date:'Y-m-d' }}" aria-label="Next day">&rsaquo;</a>
+                </nav>
+
+                {% if schedule_bookings %}
+                <ul class="scan-bookings" aria-label="Bookings for this day">
+                    {% for booking in schedule_bookings %}
+                    <li class="scan-booked{% if booking.status == 'pending' %} scan-booked-pending{% endif %}">
+                        <time>{{ booking.start_time|date:"g:i A" }}–{{ booking.end_time|date:"g:i A" }}</time>
+                        {% if booking.status == 'pending' %}
+                        <span class="scan-booked-detail">Awaiting approval</span>
+                        {% else %}
+                        <span class="scan-booked-detail">{{ booking.booked_by_name }}{% if booking.purpose %}<br>{{ booking.purpose }}{% endif %}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="scan-empty">No bookings on this day.</p>
+                {% endif %}
+
+                <h3 class="scan-subheading">Available times</h3>
+                {% if free_windows %}
+                <ul class="scan-slots">
+                    {% for start, end in free_windows %}
+                    <li>
+                        <a class="scan-slot" href="{% url 'book_room' room.pk %}?date={{ view_date|date:'Y-m-d' }}&amp;slot_start={{ start|date:'H:i' }}&amp;slot_end={{ end|date:'H:i' }}">
+                            <time>{{ start|date:"g:i A" }}–{{ end|date:"g:i A" }}</time>
+                            <span>Select &rsaquo;</span>
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="scan-empty">No available times during working hours.</p>
+                {% endif %}
+            </section>
+
+            {% if attendance_form %}
+            <section class="scan-card scan-attendance" aria-labelledby="attendance-title">
+                <h2 id="attendance-title">Attendance</h2>
+                <p class="text-muted">Currently in session — sign in below.</p>
+                <form method="post" action="{% url 'mark_attendance' room.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ attendance_form.full_name.id_for_label }}">Full name</label>
+                        {{ attendance_form.full_name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ attendance_form.email.id_for_label }}">Email (optional)</label>
+                        {{ attendance_form.email }}
+                    </div>
+                    <button type="submit" class="btn btn-kh">Sign attendance</button>
+                </form>
+                {% if attendees %}
+                <hr>
+                <p class="small text-muted mb-1">Signed in so far ({{ attendees|length }}):</p>
+                <ul class="small mb-0">
+                    {% for attendee in attendees %}
+                    <li>{{ attendee.full_name }} — {{ attendee.signed_in_at|date:"g:i A" }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </section>
+            {% endif %}
+        </div>
+
+        <aside>
+            <section class="scan-card" aria-labelledby="facilities-title">
+                <h2 id="facilities-title">Facilities</h2>
+                {% if room.resource_list %}
+                <div class="scan-facilities">
+                    {% if room.has_tv %}<span class="scan-facility"><i class="bi bi-tv" aria-hidden="true"></i><span>TV</span></span>{% endif %}
+                    {% if room.has_projector %}<span class="scan-facility"><i class="bi bi-projector" aria-hidden="true"></i><span>Projector</span></span>{% endif %}
+                    {% if room.has_whiteboard %}<span class="scan-facility"><i class="bi bi-easel2" aria-hidden="true"></i><span>Whiteboard</span></span>{% endif %}
+                    {% if room.has_wifi %}<span class="scan-facility"><i class="bi bi-wifi" aria-hidden="true"></i><span>Wi-Fi</span></span>{% endif %}
+                    {% if room.other_resources %}<span class="scan-facility"><i class="bi bi-box-seam" aria-hidden="true"></i><span>{{ room.other_resources }}</span></span>{% endif %}
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No facilities listed.</p>
+                {% endif %}
+                <dl class="scan-details">
+                    <div><dt>Room code</dt><dd>{{ room.code }}</dd></div>
+                    {% if room.building %}<div><dt>Building</dt><dd>{{ room.building }}</dd></div>{% endif %}
+                    {% if room.floor %}<div><dt>Floor</dt><dd>{{ room.floor }}</dd></div>{% endif %}
+                    <div><dt>Key pickup</dt><dd>{{ room.key_pickup_location|default:"Ask reception" }}</dd></div>
+                    <div><dt>Key return</dt><dd>{{ room.key_return_location|default:"Ask reception" }}</dd></div>
+                    {% if room.key_contact_name %}<div><dt>Key contact</dt><dd>{{ room.key_contact_name }}{% if room.key_contact_phone %}<br><a href="tel:{{ room.key_contact_tel }}">{{ room.key_contact_phone }}</a>{% endif %}</dd></div>{% elif room.key_contact_phone %}<div><dt>Key contact</dt><dd><a href="tel:{{ room.key_contact_tel }}">{{ room.key_contact_phone }}</a></dd></div>{% endif %}
+                    {% if room.has_wifi and room.wifi_ssid %}<div><dt>Wi-Fi network</dt><dd>{{ room.wifi_ssid }}</dd></div>{% endif %}
+                    {% if room.has_wifi and room.wifi_password %}<div><dt>Wi-Fi password</dt><dd><code>{{ room.wifi_password }}</code></dd></div>{% endif %}
+                </dl>
+            </section>
+
+            <div class="scan-cta">
+                <div class="scan-cta-inner">
+                    <div class="scan-cta-info">
+                        {% if current_booking %}<strong>In use until {{ current_booking.end_time|date:"g:i A" }}</strong>See later times in the schedule.{% elif next_booking %}<strong>Available now</strong>Next booking {{ next_booking.start_time|date:"D, g:i A" }}.{% else %}<strong>Available now</strong>No bookings scheduled after this.{% endif %}
+                    </div>
+                    <a class="scan-book-button" href="{% url 'book_room' room.pk %}">Book this room</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

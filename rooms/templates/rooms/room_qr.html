@@ -1,0 +1,39 @@
+{% extends 'rooms/base.html' %}
+{% block title %}Print QR — {{ room.name }}{% endblock %}
+{% block page_back %}
+<nav class="page-back no-print" aria-label="Back navigation">
+    <a class="back-link" data-history-back href="{% url 'room_scan' room.pk %}"><span class="back-arrow" aria-hidden="true">&larr;</span>Back to room</a>
+</nav>
+{% endblock %}
+{% block content %}
+<nav class="no-print qr-actions mb-3" aria-label="QR sign actions">
+    <button class="btn btn-kh" onclick="window.print()">Print this sign</button>
+</nav>
+
+{% if qr_uses_localhost %}
+<div class="alert alert-warning no-print" role="alert">
+    This QR points to <strong>{{ qr_scan_url }}</strong>, which only works on this computer. Set <code>SITE_URL</code> to an address your phone can reach, restart the server, then regenerate the QR code in the room admin.
+</div>
+{% endif %}
+
+<article class="card qr-sign mx-auto text-center overflow-hidden">
+    <header class="kh-hero qr-sign-header p-4">
+        <p class="kh-eyebrow">AIC Kijabe Hospital Room Booking</p>
+        <h2 class="mb-1">{{ room.name }}</h2>
+        <p class="text-muted mb-0">{{ room.code }}{% if room.building %} · {{ room.building }}{% endif %}</p>
+    </header>
+    <div class="p-4">
+        <img class="qr-code-image" src="{% url 'room_qr_image' room.pk %}" alt="QR code for {{ room.name }}">
+        <p class="small text-muted mb-3">Capacity {{ room.capacity }} · {{ room.get_seat_type_display }}</p>
+        <div class="qr-sign-details">
+            <p class="small mb-1"><strong>Key pickup:</strong> {{ room.key_pickup_location|default:"Ask reception" }}</p>
+            <p class="small mb-1"><strong>Key return:</strong> {{ room.key_return_location|default:"Ask reception" }}</p>
+        {% if room.key_contact_name or room.key_contact_phone %}
+        <p class="small mb-0"><strong>Key contact:</strong> {{ room.key_contact_name|default:"Key holder" }}
+            {% if room.key_contact_phone %}<a href="tel:{{ room.key_contact_tel }}">{{ room.key_contact_phone }}</a>{% endif %}
+        </p>
+        {% endif %}
+        </div>
+    </div>
+</article>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'rooms/base.html' %}
+{% block title %}Booking approvals · AIC Kijabe Hospital Room Booking{% endblock %}
+{% block content %}
+<header class="kh-hero p-4 p-md-5 mb-4">
+    <p class="kh-eyebrow">Reviewer dashboard</p>
+    <h1 class="h2 mb-2">Booking requests</h1>
+    <p class="text-muted mb-0">Review the room, requester, purpose, date and time before making a decision.</p>
+</header>
+
+<section class="mb-5" aria-labelledby="pending-requests-heading">
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h4 mb-0" id="pending-requests-heading">Awaiting approval</h2>
+        <span class="badge text-bg-warning">{{ pending_bookings|length }} pending</span>
+    </div>
+    {% for booking in pending_bookings %}
+    <article class="card form-card mb-3">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <h3 class="h5 mb-1">{{ booking.room.name }} <span class="text-muted">({{ booking.room.code }})</span></h3>
+                    <p class="mb-0 text-muted">{{ booking.room.location }}</p>
+                </div>
+                <span class="badge text-bg-warning">Pending approval</span>
+            </div>
+            <dl class="row mb-3">
+                <dt class="col-sm-3">Requested by</dt><dd class="col-sm-9">{{ booking.booked_by_name }}</dd>
+                <dt class="col-sm-3">Email</dt><dd class="col-sm-9"><a href="mailto:{{ booking.booked_by_email }}">{{ booking.booked_by_email }}</a></dd>
+                <dt class="col-sm-3">Purpose</dt><dd class="col-sm-9">{{ booking.purpose|default:"Not specified" }}</dd>
+                <dt class="col-sm-3">Date</dt><dd class="col-sm-9">{{ booking.start_time|date:"l, d F Y" }}</dd>
+                <dt class="col-sm-3">Time</dt><dd class="col-sm-9">{{ booking.start_time|date:"g:i A" }}–{{ booking.end_time|date:"g:i A" }}</dd>
+                <dt class="col-sm-3">Capacity</dt><dd class="col-sm-9">{{ booking.room.capacity }} people</dd>
+                <dt class="col-sm-3">Facilities</dt><dd class="col-sm-9">{{ booking.room.resource_list|join:", "|default:"None listed" }}</dd>
+                <dt class="col-sm-3">Submitted</dt><dd class="col-sm-9">{{ booking.created_at|date:"d M Y, g:i A" }}</dd>
+            </dl>
+            <div class="d-flex flex-wrap gap-2">
+                <form method="post" action="{% url 'decide_booking' booking.pk 'approve' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-primary" type="submit">Approve request</button>
+                </form>
+                <a class="btn btn-outline-danger" href="{% url 'review_booking_action' booking.pk 'reject' %}">Reject request</a>
+            </div>
+        </div>
+    </article>
+    {% empty %}
+    <p class="alert alert-success">There are no requests waiting for approval.</p>
+    {% endfor %}
+</section>
+
+<section aria-labelledby="recent-decisions-heading">
+    <h2 class="h4 mb-3" id="recent-decisions-heading">Recently decided</h2>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Room</th><th>Requester</th><th>Purpose</th><th>Date and time</th><th>Decision</th></tr></thead>
+            <tbody>
+            {% for booking in recent_decisions %}
+                <tr>
+                    <td>{{ booking.room.name }}</td>
+                    <td>{{ booking.booked_by_name }}</td>
+                    <td>{{ booking.purpose|default:"Not specified" }}</td>
+                    <td>{{ booking.start_time|date:"d M Y" }} · {{ booking.start_time|date:"g:i A" }}–{{ booking.end_time|date:"g:i A" }}</td>
+                    <td>{{ booking.get_status_display }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-muted">No decisions yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

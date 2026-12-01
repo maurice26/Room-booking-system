@@ -1,0 +1,86 @@
+{% extends 'rooms/base.html' %}
+{% load static %}
+{% block title %}Rooms{% endblock %}
+{% block extra_head %}
+<style>
+    .room-directory-hero { display: flex; align-items: center; gap: 1.25rem; }
+    .room-directory-logo { display: block; width: min(112px, 24vw); max-height: 78px; object-fit: contain; flex: 0 0 auto; }
+    @media (max-width: 575.98px) {
+        .room-directory-hero { align-items: flex-start; gap: .9rem; }
+        .room-directory-logo { width: 68px; max-height: 60px; }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<header class="kh-hero room-directory-hero p-4 p-md-5 mb-4">
+    <img class="room-directory-logo" src="{% static 'rooms/images/kijabe-logo.png' %}" alt="AIC Kijabe Hospital logo">
+    <div>
+        <p class="kh-eyebrow">AIC Kijabe Hospital Room Booking</p>
+        <h1 class="h2 mb-2">Find a room</h1>
+        <p class="mb-0 text-muted">Rooms for meetings, teaching, and training.</p>
+    </div>
+</header>
+<section class="kh-filter-panel p-3 p-md-4 mb-4" aria-labelledby="room-search-title">
+    <h2 class="h5 mb-3" id="room-search-title">Room search</h2>
+    <form method="get" class="row g-2 align-items-end room-search-form">
+        <div class="col-12 col-lg-5">
+            <label class="form-label" for="room-query">Room, code, building, or facility</label>
+            <input class="form-control" id="room-query" type="search" name="q" value="{{ query }}" placeholder="Try a room name, code, or facility">
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label class="form-label" for="room-resource">Facility</label>
+            <select class="form-select" id="room-resource" name="resource">
+                <option value="">Any facility</option>
+                <option value="tv" {% if resource == 'tv' %}selected{% endif %}>TV</option>
+                <option value="projector" {% if resource == 'projector' %}selected{% endif %}>Projector</option>
+                <option value="whiteboard" {% if resource == 'whiteboard' %}selected{% endif %}>Whiteboard</option>
+                <option value="wifi" {% if resource == 'wifi' %}selected{% endif %}>Wi-Fi</option>
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label class="form-label" for="room-capacity">Minimum capacity</label>
+            <input class="form-control" id="room-capacity" type="number" min="1" name="capacity" value="{{ capacity }}" placeholder="Any">
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2 d-flex gap-2 room-search-actions">
+            <button type="submit" class="btn btn-kh flex-grow-1">Search</button>
+            {% if query or resource or capacity %}<a class="btn btn-outline-secondary" href="{% if request.user.is_authenticated %}{% url 'room_list' %}{% else %}{% url 'public_room_list' %}{% endif %}" aria-label="Clear search filters" title="Clear filters">Clear</a>{% endif %}
+        </div>
+    </form>
+</section>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Rooms</h2>
+    <span class="small text-muted">{{ rooms|length }} result{{ rooms|length|pluralize }}</span>
+</div>
+<div class="row g-3">
+    {% for room in rooms %}
+    <div class="col-md-6 col-lg-4">
+        <article class="card room-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h3 class="card-title h5 mb-1">{{ room.name }}</h3>
+                    {% if room.is_booked_now %}<span class="badge bg-danger">In use</span>{% elif room.is_pending_now %}<span class="badge bg-warning text-dark">Awaiting approval</span>{% else %}<span class="badge bg-success">Available</span>{% endif %}
+                </div>
+                <p class="text-muted mb-2">{{ room.code }}{% if room.building %} · {{ room.building }}{% endif %}{% if room.floor %} · {{ room.floor }}{% endif %}</p>
+                <p class="mb-1">Capacity: {{ room.capacity }} people · {{ room.get_seat_type_display }}</p>
+                {% if room.resource_list %}
+                <p class="mb-3 small text-muted">{{ room.resource_list|join:", " }}</p>
+                {% else %}
+                <p class="mb-3 small text-muted">No additional facilities listed</p>
+                {% endif %}
+                {% if room.is_booked_now %}
+                <p class="small">In use until <strong>{{ room.current_booking_end|time:"g:i A" }}</strong></p>
+                {% elif room.is_pending_now %}
+                <p class="small text-warning-emphasis">A booking request for this time is awaiting approval.</p>
+                {% endif %}
+                <div class="room-actions d-flex flex-wrap gap-2">
+                    <a href="{% url 'room_scan' room.pk %}" class="btn btn-sm btn-kh">View / Book</a>
+                    <a href="{% url 'room_qr_print' room.pk %}" class="btn btn-sm btn-outline-secondary">Print QR</a>
+                </div>
+            </div>
+        </article>
+    </div>
+    {% empty %}
+    <div class="col-12"><p class="text-muted mb-0">No rooms match those filters.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

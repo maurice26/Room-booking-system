@@ -1,0 +1,8 @@
+db.sqlite3
+media/qrcodes/*
+__pycache__/
+*.pyc
+.env
+.wwebjs_auth/
+whatsapp_gateway/.wwebjs_auth/
+whatsapp_gateway/node_modules/

@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | AIC Kijabe Hospital Room Booking{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'rooms/images/aic-kijabe-favicon.png' %}?v=2">
+    <link rel="apple-touch-icon" href="{% static 'rooms/images/aic-kijabe-favicon.png' %}?v=2">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">AIC Kijabe Hospital Room Booking</a></div>
+{% if user.is_anonymous %}
+    {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

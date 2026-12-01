@@ -1,0 +1,11 @@
+.env
+.venv
+venv
+__pycache__
+*.py[cod]
+db.sqlite3
+media
+staticfiles
+.git
+whatsapp_gateway/.wwebjs_auth
+whatsapp_gateway/node_modules

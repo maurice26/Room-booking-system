@@ -1,0 +1,59 @@
+{% extends 'rooms/base.html' %}
+{% block title %}Booking details - {{ booking.room.name }}{% endblock %}
+{% block page_back %}
+<nav class="page-back" aria-label="Back navigation">
+    <a class="back-link" data-history-back href="{% url 'room_scan' booking.room.pk %}"><span class="back-arrow" aria-hidden="true">&larr;</span>Back to room</a>
+</nav>
+{% endblock %}
+{% block content %}
+<header class="kh-hero p-4 p-md-5 mb-4">
+    <p class="kh-eyebrow">Booking details</p>
+    <h1 class="h2 mb-1">{{ booking.room.name }}</h1>
+    <p class="text-muted mb-0">{{ booking.room.code }}{% if booking.room.building %} · {{ booking.room.building }}{% endif %}</p>
+</header>
+
+<section class="card form-card" aria-label="Booking confirmation">
+    <div class="card-body">
+        {% if booking.status == 'pending' %}
+            <p class="booking-status booking-status-pending">Waiting for approver</p>
+        {% elif booking.status == 'confirmed' %}
+            <p class="booking-status booking-status-confirmed"><span aria-hidden="true">&#10003;</span> Booking confirmed</p>
+        {% elif booking.status == 'rejected' %}
+            <p class="booking-status booking-status-cancelled">Booking request rejected</p>
+        {% elif booking.status == 'cancelled' %}
+            <p class="booking-status booking-status-cancelled">Booking cancelled</p>
+        {% elif booking.status == 'expired' %}
+            <p class="booking-status booking-status-cancelled">Request expired — its time has passed</p>
+        {% else %}
+            <p class="booking-status">{{ booking.get_status_display }}</p>
+        {% endif %}
+        <dl class="booking-summary mb-0">
+            <div><dt>Date</dt><dd>{{ booking.start_time|date:"D, d M Y" }}</dd></div>
+            <div><dt>Time</dt><dd>{{ booking.start_time|date:"g:i A" }}–{{ booking.end_time|date:"g:i A" }}</dd></div>
+            <div><dt>Booked by</dt><dd>{{ booking.booked_by_name }}</dd></div>
+            {% if booking.booked_by_phone %}<div><dt>WhatsApp contact</dt><dd>{{ booking.booked_by_phone }}</dd></div>{% endif %}
+            {% if booking.purpose %}<div><dt>Purpose</dt><dd>{{ booking.purpose }}</dd></div>{% endif %}
+            <div><dt>Key pickup</dt><dd>{{ booking.room.key_pickup_location|default:"Ask reception" }}</dd></div>
+            <div><dt>Key return</dt><dd>{{ booking.room.key_return_location|default:"Ask reception" }}</dd></div>
+        </dl>
+        {% if booking.status == 'rejected' and booking.rejection_reason %}
+        <div class="alert alert-danger mt-3 mb-0">
+            <strong>Reason for rejection:</strong><br>{{ booking.rejection_reason|linebreaksbr }}
+        </div>
+        {% endif %}
+        {% if booking.room.key_contact_name or booking.room.key_contact_phone %}
+        <p class="mt-3 mb-0"><strong>Key contact:</strong> {{ booking.room.key_contact_name|default:"Key holder" }}
+            {% if booking.room.key_contact_phone %}<a href="tel:{{ booking.room.key_contact_tel }}">{{ booking.room.key_contact_phone }}</a>{% endif %}
+        </p>
+        {% endif %}
+
+        {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+        <form method="post" class="form-actions mt-4">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">Cancel my booking</button>
+        </form>
+        {% endif %}
+        <a href="{% url 'room_scan' booking.room.pk %}" class="btn btn-outline-secondary mt-3">View room</a>
+    </div>
+</section>
+{% endblock %}

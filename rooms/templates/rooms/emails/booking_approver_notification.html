@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f4f7f8;font-family:Arial,sans-serif;color:#26363d;">
+    <div style="max-width:620px;margin:0 auto;padding:24px;background:#fff;border:1px solid #d7e1e3;border-radius:8px;">
+        <h1 style="margin:0 0 16px;font-size:22px;">Room booking needs your review</h1>
+        <p>A booking request is waiting for your decision.</p>
+        <table role="presentation" style="width:100%;border-collapse:collapse;line-height:1.8;">
+            <tr><td style="padding:4px 0;font-weight:bold;">Room</td><td>{{ booking.room.name }} ({{ booking.room.code }})</td></tr>
+            <tr><td style="padding:4px 0;font-weight:bold;">Location</td><td>{{ room_location }}</td></tr>
+            <tr><td style="padding:4px 0;font-weight:bold;">Booked by</td><td>{{ booking.booked_by_name }} &lt;{{ booking.booked_by_email }}&gt;</td></tr>
+            <tr><td style="padding:4px 0;font-weight:bold;">WhatsApp phone</td><td>{{ booker_phone }}</td></tr>
+            <tr><td style="padding:4px 0;font-weight:bold;">Date</td><td>{{ booking_date }}</td></tr>
+            <tr><td style="padding:4px 0;font-weight:bold;">Time</td><td>{{ start_time }}–{{ end_time }}</td></tr>
+            <tr><td style="padding:4px 0;font-weight:bold;">Purpose</td><td>{{ booking.purpose|default:"Not specified" }}</td></tr>
+        </table>
+        <p style="margin:24px 0 12px;">Sign in as an authorized approver to continue:</p>
+        <p style="margin:0 0 12px;">
+            <a href="{{ approve_url }}" style="display:inline-block;padding:12px 20px;border-radius:6px;background:#087eae;color:#fff;font-weight:bold;text-decoration:none;">Approve request</a>
+        </p>
+        <p style="margin:0;">
+            <a href="{{ reject_url }}" style="display:inline-block;padding:12px 20px;border-radius:6px;background:#fff;color:#903e38;border:1px solid #903e38;font-weight:bold;text-decoration:none;">Reject request</a>
+        </p>
+    </div>
+</body>
+</html>

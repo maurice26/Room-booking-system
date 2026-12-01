@@ -1,0 +1,42 @@
+{% extends 'rooms/base.html' %}
+{% block title %}{{ decision|title }} booking · AIC Kijabe Hospital{% endblock %}
+{% block content %}
+<header class="kh-hero p-4 p-md-5 mb-4">
+    <p class="kh-eyebrow">Approver action</p>
+    <h1 class="h2 mb-2">{% if decision == 'approve' %}Approve booking request{% else %}Reject booking request{% endif %}</h1>
+    <p class="text-muted mb-0">{{ booking.room.name }} · {{ booking.room.location }}</p>
+</header>
+
+<section class="card form-card">
+    <div class="card-body">
+        {% if booking.status == 'pending' %}
+            <p>Confirm that you want to {{ decision }} this booking request.</p>
+            <dl class="booking-summary mb-4">
+                <div><dt>Booked by</dt><dd>{{ booking.booked_by_name }}</dd></div>
+                <div><dt>Purpose</dt><dd>{{ booking.purpose|default:"Not specified" }}</dd></div>
+                <div><dt>Date</dt><dd>{{ booking.start_time|date:"l, d F Y" }}</dd></div>
+                <div><dt>Time</dt><dd>{{ booking.start_time|date:"g:i A" }}–{{ booking.end_time|date:"g:i A" }}</dd></div>
+            </dl>
+            <form method="post" action="{% url 'decide_booking' booking.pk decision %}" class="form-actions">
+                {% csrf_token %}
+                {% if decision == 'reject' %}
+                <div class="w-100 mb-2">
+                    <label class="form-label" for="rejection_reason"><strong>Reason for rejection</strong></label>
+                    <textarea id="rejection_reason" name="rejection_reason" class="form-control" rows="4"
+                        minlength="10" maxlength="1000" required
+                        placeholder="Explain clearly why this room request cannot be approved."></textarea>
+                    <div class="form-text">This reason will be emailed to the person who booked the room.</div>
+                </div>
+                {% endif %}
+                <button type="submit" class="btn {% if decision == 'approve' %}btn-primary{% else %}btn-outline-danger{% endif %}">
+                    Confirm {{ decision }}
+                </button>
+                <a href="{% url 'booking_approvals' %}" class="btn btn-outline-secondary">Go back</a>
+            </form>
+        {% else %}
+            <p class="alert alert-info mb-3">This request is {{ booking.get_status_display|lower }} and can no longer be changed.</p>
+            <a href="{% url 'booking_approvals' %}" class="btn btn-primary">Return to approvals</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,350 @@
+{% extends 'rooms/base.html' %}
+{% block title %}Book {{ room.name }}{% endblock %}
+{% block extra_head %}
+<style>
+    .booking-form-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: .7rem;
+        padding: .9rem 1rem;
+        border: 1px solid #e8d39a;
+        border-left: 4px solid #c28a16;
+        border-radius: 8px;
+        background: #fff9e9;
+        color: #654d17;
+        line-height: 1.5;
+    }
+    .booking-form-notice .bi {
+        margin-top: .08rem;
+        color: #a87308;
+        font-size: 1.1rem;
+    }
+    .booking-form-notice ul { margin: 0; padding-left: 1rem; }
+    .booking-time-panel {
+        padding: 1rem;
+        border: 1px solid #d7e1e3;
+        border-radius: 8px;
+        background: #f7fafb;
+    }
+    .booking-time-field {
+        height: 100%;
+        padding: .85rem;
+        border: 1px solid #d7e1e3;
+        border-radius: 8px;
+        background: #fff;
+        transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+    .booking-time-field:focus-within {
+        border-color: var(--kh-blue);
+        box-shadow: 0 0 0 3px rgba(8, 126, 174, .12);
+        transform: translateY(-1px);
+    }
+    .booking-time-heading {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        margin-bottom: .35rem;
+        color: var(--kh-charcoal);
+        font-size: .9rem;
+        font-weight: 800;
+    }
+    .booking-time-heading .bi { color: var(--kh-blue); font-size: 1.1rem; }
+    .booking-time-field .form-control {
+        min-height: 54px;
+        padding: .65rem .8rem;
+        border-color: #cbd6d9;
+        background: #fff;
+        color: var(--kh-ink);
+        font-size: 1.15rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    .booking-time-input::placeholder { color: #8a999d; font-size: .95rem; font-weight: 500; }
+    .booking-time-selects {
+        display: none;
+        grid-template-columns: 1fr 1fr .9fr;
+        gap: .45rem;
+        margin-top: .55rem;
+    }
+    .booking-time-field.is-picker-open .booking-time-selects.is-ready { display: grid; }
+    .booking-time-selects .form-select {
+        min-height: 40px;
+        padding-top: .35rem;
+        padding-bottom: .35rem;
+        font-size: .9rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .booking-time-selects-label {
+        display: none;
+        margin: .55rem 0 0;
+        color: var(--kh-muted);
+        font-size: .78rem;
+    }
+    .booking-time-field.is-picker-open .booking-time-selects-label { display: block; }
+    .booking-time-hint {
+        display: flex;
+        align-items: flex-start;
+        gap: .4rem;
+        margin: .55rem 0 0;
+        color: var(--kh-muted);
+        font-size: .8rem;
+    }
+    .booking-time-hint .bi { color: var(--kh-blue); }
+    .booking-time-preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
+        flex-wrap: wrap;
+        margin-top: .8rem;
+        padding: .65rem .8rem;
+        border-radius: 6px;
+        background: #e8f4f6;
+        color: #1b586b;
+        font-size: .88rem;
+        font-weight: 700;
+        text-align: center;
+    }
+    .booking-time-preview .bi { color: var(--kh-blue-dark); }
+    @media (max-width: 575.98px) {
+        .booking-time-panel { padding: .8rem; }
+        .booking-time-field { padding: .7rem; }
+        .booking-time-field .form-control { min-height: 52px; font-size: 1.1rem; }
+    }
+</style>
+{% endblock %}
+{% block page_back %}
+<nav class="page-back" aria-label="Back navigation">
+    <a class="back-link" data-history-back href="{% url 'room_scan' room.pk %}"><span class="back-arrow" aria-hidden="true">&larr;</span>Back to room</a>
+</nav>
+{% endblock %}
+{% block content %}
+<header class="kh-hero p-4 mb-4">
+    <p class="kh-eyebrow">New booking</p>
+    <h1 class="h3 mb-1">{{ room.name }}</h1>
+    <p class="text-muted mb-0">{{ room.code }}{% if room.building %} · {{ room.building }}{% endif %}</p>
+    <p class="text-muted small mt-2 mb-0">Bookings are strictly available from {{ booking_hours_start|time:"g:i A" }} to {{ booking_hours_end|time:"g:i A" }} ({{ booking_time_zone }}).</p>
+</header>
+
+<section class="card form-card" aria-label="Room booking details">
+    <div class="card-body">
+        {% if form.non_field_errors %}
+            <div class="booking-form-notice mb-3" role="alert">
+                <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                <div>{{ form.non_field_errors }}</div>
+            </div>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {{ form.slot_start }}
+            {{ form.slot_end }}
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.booked_by_name.id_for_label }}">Your name</label>
+                {{ form.booked_by_name }}
+                {{ form.booked_by_name.errors }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.booked_by_email.id_for_label }}">Email for booking confirmation</label>
+                {{ form.booked_by_email }}
+                {{ form.booked_by_email.errors }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.booked_by_phone.id_for_label }}">{{ form.booked_by_phone.label }}</label>
+                {{ form.booked_by_phone }}
+                <div class="form-text">Include your country code, e.g. +254 712 345 678. WhatsApp messages are sent only if you opt in below and the gateway is connected.</div>
+                {{ form.booked_by_phone.errors }}
+            </div>
+            <div class="form-check mb-3">
+                {{ form.booked_by_whatsapp_opt_in }}
+                <label class="form-check-label" for="{{ form.booked_by_whatsapp_opt_in.id_for_label }}">{{ form.booked_by_whatsapp_opt_in.label }}</label>
+                {{ form.booked_by_whatsapp_opt_in.errors }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.purpose.id_for_label }}">Purpose</label>
+                {{ form.purpose }}
+                {{ form.purpose.errors }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="{{ form.date.id_for_label }}">Date</label>
+                {{ form.date }}
+                {{ form.date.errors }}
+            </div>
+            <section class="booking-time-panel mb-4" aria-labelledby="booking-time-title">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-1 mb-3">
+                    <div>
+                        <h2 class="h6 mb-1" id="booking-time-title">Choose your booking time</h2>
+                        <p class="text-muted small mb-0">Select a time using the hour, minute and AM/PM controls. Times use {{ booking_time_zone }}.</p>
+                    </div>
+                    <span class="badge text-bg-light border">{{ booking_hours_start|time:"g:i A" }}–{{ booking_hours_end|time:"g:i A" }}</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <div class="booking-time-field">
+                            <label class="booking-time-heading" for="{{ form.start.id_for_label }}"><i class="bi bi-clock" aria-hidden="true"></i> Start time</label>
+                            {{ form.start }}
+                            <div class="booking-time-selects" id="start-time-picker" data-time-selects-for="{{ form.start.id_for_label }}" aria-label="Choose start time">
+                                <select class="form-select" data-time-part="hour" aria-label="Start hour"></select>
+                                <select class="form-select" data-time-part="minute" aria-label="Start minute"></select>
+                                <select class="form-select" data-time-part="period" aria-label="Start AM or PM">
+                                    <option value="">AM/PM</option>
+                                    <option value="AM">AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
+                            <p class="booking-time-selects-label">Hour · minute · AM/PM</p>
+                            <p class="booking-time-hint"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Select from the lists; typing is disabled. Bookings must be within working hours.</span></p>
+                            {{ form.start.errors }}
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="booking-time-field">
+                            <label class="booking-time-heading" for="{{ form.end.id_for_label }}"><i class="bi bi-clock-history" aria-hidden="true"></i> End time</label>
+                            {{ form.end }}
+                            <div class="booking-time-selects" id="end-time-picker" data-time-selects-for="{{ form.end.id_for_label }}" aria-label="Choose end time">
+                                <select class="form-select" data-time-part="hour" aria-label="End hour"></select>
+                                <select class="form-select" data-time-part="minute" aria-label="End minute"></select>
+                                <select class="form-select" data-time-part="period" aria-label="End AM or PM">
+                                    <option value="">AM/PM</option>
+                                    <option value="AM">AM</option>
+                                    <option value="PM">PM</option>
+                                </select>
+                            </div>
+                            <p class="booking-time-selects-label">Hour · minute · AM/PM</p>
+                            <p class="booking-time-hint"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Select from the lists; typing is disabled. End time must be later than start time.</span></p>
+                            {{ form.end.errors }}
+                        </div>
+                    </div>
+                </div>
+                <div class="booking-time-preview" id="booking-time-preview" aria-live="polite">
+                    <i class="bi bi-calendar-check" aria-hidden="true"></i>
+                    <span id="booking-time-preview-text">Choose a start and end time to preview your booking.</span>
+                </div>
+            </section>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-kh">Confirm booking</button>
+                <a href="{% url 'room_scan' room.pk %}" class="btn btn-outline-secondary">Cancel booking</a>
+            </div>
+        </form>
+    </div>
+</section>
+<script>
+    (function () {
+        const start = document.getElementById('{{ form.start.id_for_label }}');
+        const end = document.getElementById('{{ form.end.id_for_label }}');
+        const preview = document.getElementById('booking-time-preview-text');
+        if (!start || !end || !preview) return;
+
+        function parseTime(value) {
+            const match = value.trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
+            if (!match) return null;
+            let hour = Number(match[1]);
+            const minute = Number(match[2]);
+            const suffix = match[3] ? match[3].toUpperCase() : null;
+            if (minute > 59 || (suffix && (hour < 1 || hour > 12)) || (!suffix && hour > 23)) return null;
+            if (suffix) hour = (hour % 12) + (suffix === 'PM' ? 12 : 0);
+            return { hour, minute };
+        }
+
+        function formatTime(value) {
+            const parsed = parseTime(value);
+            if (!parsed) return value;
+            const hour = parsed.hour % 12 || 12;
+            const suffix = parsed.hour >= 12 ? 'PM' : 'AM';
+            return `${hour}:${String(parsed.minute).padStart(2, '0')} ${suffix}`;
+        }
+
+        function minutesSinceMidnight(value) {
+            const parsed = parseTime(value);
+            return parsed ? parsed.hour * 60 + parsed.minute : NaN;
+        }
+
+        function setupSelectors(input) {
+            const selectors = document.querySelector(`[data-time-selects-for="${input.id}"]`);
+            if (!selectors) return;
+            const field = input.closest('.booking-time-field');
+            const hourSelect = selectors.querySelector('[data-time-part="hour"]');
+            const minuteSelect = selectors.querySelector('[data-time-part="minute"]');
+            const periodSelect = selectors.querySelector('[data-time-part="period"]');
+            function openPicker() {
+                field.classList.add('is-picker-open');
+                input.setAttribute('aria-expanded', 'true');
+            }
+            input.addEventListener('click', openPicker);
+            input.addEventListener('focus', openPicker);
+            hourSelect.add(new Option('Hour', '', true, true));
+            hourSelect.options[0].disabled = true;
+            minuteSelect.add(new Option('Min', '', true, true));
+            minuteSelect.options[0].disabled = true;
+            for (let hour = 1; hour <= 12; hour += 1) {
+                hourSelect.add(new Option(String(hour), String(hour)));
+            }
+            for (let minute = 0; minute < 60; minute += 1) {
+                const value = String(minute).padStart(2, '0');
+                minuteSelect.add(new Option(value, value));
+            }
+            selectors.classList.add('is-ready');
+
+            function syncSelectors() {
+                const parsed = parseTime(input.value);
+                if (!parsed) return;
+                hourSelect.value = String(parsed.hour % 12 || 12);
+                minuteSelect.value = String(parsed.minute).padStart(2, '0');
+                periodSelect.value = parsed.hour >= 12 ? 'PM' : 'AM';
+            }
+
+            function syncInput() {
+                if (!hourSelect.value || !minuteSelect.value || !periodSelect.value) return;
+                let hour = Number(hourSelect.value) % 12;
+                if (periodSelect.value === 'PM') hour += 12;
+                input.value = `${String(hour).padStart(2, '0')}:${minuteSelect.value}`;
+                updatePreview();
+            }
+
+            [hourSelect, minuteSelect, periodSelect].forEach((select) => {
+                select.addEventListener('change', syncInput);
+            });
+            input.addEventListener('input', syncSelectors);
+            syncSelectors();
+        }
+
+        function updatePreview() {
+            if (!start.value || !end.value) {
+                preview.textContent = 'Choose a start and end time to preview your booking.';
+                return;
+            }
+            const startMinutes = minutesSinceMidnight(start.value);
+            const endMinutes = minutesSinceMidnight(end.value);
+            if (!Number.isFinite(startMinutes) || !Number.isFinite(endMinutes)) {
+                preview.textContent = 'Enter a valid start and end time.';
+                return;
+            }
+            const duration = endMinutes - startMinutes;
+            if (duration <= 0) {
+                preview.textContent = 'Choose an end time that is after the start time.';
+                return;
+            }
+            const hours = Math.floor(duration / 60);
+            const minutes = duration % 60;
+            const durationLabel = [
+                hours ? `${hours} hr${hours === 1 ? '' : 's'}` : '',
+                minutes ? `${minutes} min` : '',
+            ].filter(Boolean).join(' ');
+            preview.textContent = `${formatTime(start.value)} – ${formatTime(end.value)} · ${durationLabel}`;
+        }
+
+        start.addEventListener('input', updatePreview);
+        end.addEventListener('input', updatePreview);
+        setupSelectors(start);
+        setupSelectors(end);
+        document.addEventListener('click', function (event) {
+            document.querySelectorAll('.booking-time-field.is-picker-open').forEach((field) => {
+                if (field.contains(event.target)) return;
+                field.classList.remove('is-picker-open');
+                const input = field.querySelector('.booking-time-input');
+                if (input) input.setAttribute('aria-expanded', 'false');
+            });
+        });
+        updatePreview();
+    }());
+</script>
+{% endblock %}

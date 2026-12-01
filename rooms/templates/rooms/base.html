@@ -1,0 +1,234 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AIC Kijabe Hospital Room Booking{% endblock %}</title>
+    <link rel="icon" type="image/png" sizes="512x512" href="{% static 'rooms/images/aic-kijabe-favicon.png' %}?v=2">
+    <link rel="apple-touch-icon" href="{% static 'rooms/images/aic-kijabe-favicon.png' %}?v=2">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --kh-charcoal: #4d4e52;
+            --kh-blue: #087eae;
+            --kh-blue-dark: #06658b;
+            --kh-blue-soft: #dceff3;
+            --kh-aqua: #c9e4eb;
+            --kh-ink: #26363d;
+            --kh-muted: #68777c;
+            --kh-line: #d7e1e3;
+            --kh-surface: #f5f9fa;
+        }
+        body {
+            min-height: 100vh;
+            background: var(--kh-aqua);
+            font-family: 'DM Sans', 'Segoe UI', sans-serif;
+            color: var(--kh-ink);
+            line-height: 1.55;
+        }
+        h1, h2, h3, h4, h5, .navbar-brand { font-weight: 800; }
+
+        .navbar { background: var(--kh-charcoal) !important; box-shadow: 0 2px 8px rgba(38,54,61,.12); }
+        .navbar-brand { color: #fff !important; }
+        .navbar-brand span { color: #8bd9ef; }
+        .page-shell { min-height: calc(100vh - 56px); background: #fff; }
+
+        .btn-primary, .btn-kh {
+            background: var(--kh-blue);
+            border-color: var(--kh-blue);
+            color: #fff;
+            border-radius: 8px;
+            font-weight: 700;
+            padding: .55rem 1.4rem;
+            transition: background-color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+        }
+        .btn-primary:hover, .btn-kh:hover {
+            background: var(--kh-blue-dark);
+            border-color: var(--kh-blue-dark);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(8, 126, 174, .2);
+        }
+        .btn-outline-secondary, .btn-outline-light {
+            border-radius: 8px;
+            font-weight: 700;
+            transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .16s ease;
+        }
+        .btn-outline-light { border-color: rgba(255,255,255,.6); color: #fff; }
+        .btn-outline-light:hover { background: rgba(255,255,255,.15); color: #fff; }
+
+        .card {
+            border: 1px solid var(--kh-line);
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(38, 54, 61, .07);
+        }
+        .card-title { color: var(--kh-charcoal); font-weight: 800; }
+        .room-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+        .room-card::before { position: absolute; inset: 0 auto 0 0; width: 4px; background: transparent; content: ''; transition: background-color .18s ease; }
+        .room-card:focus-within { border-color: var(--kh-blue); box-shadow: 0 0 0 3px rgba(8,126,174,.12), 0 8px 18px rgba(38,54,61,.1); }
+        .room-card .card-body { display: flex; flex-direction: column; }
+        .room-card .room-actions { margin-top: auto; padding-top: .75rem; }
+        .room-card .card-title { line-height: 1.3; }
+        .interactive-card { transition: border-color .18s ease, box-shadow .18s ease; }
+        .form-card { width: min(100%, 680px); }
+        .page-back { margin-bottom: 1rem; }
+        .back-link { display: inline-flex; min-height: 40px; align-items: center; gap: .45rem; color: #536368; font-size: .92rem; font-weight: 700; text-decoration: none; }
+        .back-link:hover { color: var(--kh-blue-dark); }
+        .back-arrow { font-size: 1.25rem; line-height: 1; }
+        .form-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+        .form-actions .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+        .booking-status { display: flex; align-items: center; gap: .55rem; margin-bottom: 1.25rem; padding: .8rem 1rem; border-radius: 8px; font-weight: 800; }
+        .booking-status-pending { border: 1px solid #b8dfc7; background: #eaf6ee; color: #21623b; }
+        .booking-status-confirmed { border: 1px solid #b8dfc7; background: #eaf6ee; color: #21623b; }
+        .booking-status-cancelled { border: 1px solid #e8caca; background: #fff1ef; color: #903e38; }
+        .booking-summary { border-top: 1px solid var(--kh-line); }
+        .booking-summary > div { display: grid; grid-template-columns: minmax(110px, .7fr) 1.3fr; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--kh-line); }
+        .booking-summary dt { color: var(--kh-muted); font-weight: 600; }
+        .booking-summary dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+        .booking-list .booking-row { display: grid; grid-template-columns: minmax(92px, .35fr) 1fr; gap: .75rem; padding: .85rem .75rem; }
+        .booking-time { color: var(--kh-blue-dark); font-weight: 800; font-variant-numeric: tabular-nums; }
+        .booking-description { overflow-wrap: anywhere; }
+        .next-booking-summary { padding: .8rem 1rem; border-left: 3px solid var(--kh-blue); background: var(--kh-surface); }
+        .next-booking-label { color: var(--kh-blue-dark); font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        .empty-state { margin: .5rem 0 1.25rem; padding: .8rem 1rem; border-left: 3px solid #9ccbd8; background: var(--kh-surface); color: var(--kh-muted); }
+        .free-window-list { display: grid; gap: .5rem; }
+        .free-window-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .6rem .75rem; border: 1px solid var(--kh-line); border-radius: 6px; background: #fff; font-variant-numeric: tabular-nums; }
+        .free-window-row .btn { flex: 0 0 auto; }
+        .booking-primary { margin-top: .5rem; }
+        .qr-sign { width: min(100%, 480px); }
+        .qr-sign-header { border: 0; border-bottom: 1px solid var(--kh-line); border-radius: 0; }
+        .qr-code-image { display: block; width: min(260px, 100%); aspect-ratio: 1; object-fit: contain; margin: 0 auto; }
+        .qr-sign-instruction { color: var(--kh-charcoal); font-size: 1.05rem; font-weight: 800; }
+        .qr-sign-details { padding-top: .75rem; border-top: 1px solid var(--kh-line); }
+        .qr-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+        .errorlist { margin: .4rem 0 0; padding-left: 1.1rem; color: #a73535; font-size: .88rem; }
+        @media (hover: hover) and (pointer: fine) {
+            .room-card:hover { transform: translateY(-4px); border-color: #9ccbd8; box-shadow: 0 12px 24px rgba(38,54,61,.13); }
+            .room-card:hover::before, .room-card:focus-within::before { background: var(--kh-blue); }
+            .interactive-card:hover { border-color: #b6d6de; box-shadow: 0 6px 16px rgba(38,54,61,.09); }
+        }
+
+        .status-badge { font-size: .9rem; padding: .45rem .8rem; border-radius: 6px; font-weight: 700; }
+        .badge.bg-success { background: #2ba86a !important; }
+        .badge.bg-danger { background: #d9534f !important; }
+        .room-card .badge { flex: 0 0 auto; padding: .4rem .55rem; font-size: .75rem; }
+
+        .kh-hero {
+            background: linear-gradient(110deg, #d7edf1 0%, #edf7f8 72%);
+            border: 1px solid #c5dfe5;
+            border-left: 5px solid var(--kh-blue);
+            border-radius: 12px;
+            color: var(--kh-ink);
+        }
+        .kh-hero .text-muted { color: var(--kh-muted) !important; }
+        .kh-accent { color: var(--kh-blue); }
+        .kh-eyebrow { margin-bottom: .45rem; color: var(--kh-blue-dark); font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+        .kh-filter-panel { background: var(--kh-surface); border: 1px solid var(--kh-line); border-left: 4px solid var(--kh-blue); border-radius: 8px; }
+        .kh-panel-light { background: var(--kh-surface); }
+        .room-detail-row { padding: .65rem 0; border-bottom: 1px solid var(--kh-line); }
+        .room-detail-row:last-child { border-bottom: 0; }
+        .resource-tag { display: inline-block; margin: .15rem .2rem .15rem 0; padding: .25rem .55rem; border: 1px solid #c5e1e7; border-radius: 4px; background: var(--kh-blue-soft); color: #1b586b; font-size: .82rem; font-weight: 600; }
+        .form-label { color: #3b4b50; font-size: .88rem; font-weight: 700; }
+        .form-control, .form-select { min-height: 44px; border-color: #cbd6d9; border-radius: 8px; transition: border-color .16s ease, box-shadow .16s ease; }
+        .form-control:hover, .form-select:hover { border-color: var(--kh-blue); }
+        .form-control:focus, .form-select:focus, a:focus-visible, button:focus-visible {
+            border-color: var(--kh-blue);
+            box-shadow: 0 0 0 3px rgba(21, 158, 213, .18);
+            outline: none;
+        }
+        .list-group-item { transition: background-color .16s ease; }
+        .list-group-item:hover { background: #eef8fa; }
+        .btn-outline-secondary { color: #4c5a5f; border-color: #9aa9ad; }
+        .btn-outline-secondary:hover { color: var(--kh-ink); background: #eaf3f5; border-color: #71878d; }
+        .alert { border-radius: 6px; }
+
+        a { color: var(--kh-blue-dark); }
+        a:not(.btn):hover { color: #075d80; }
+        code { color: var(--kh-blue-dark); background: #eaf6fc; padding: .15rem .4rem; border-radius: 4px; }
+
+        @media (max-width: 575.98px) {
+            .navbar-brand { max-width: 74%; white-space: normal; font-size: .92rem; line-height: 1.25; }
+            .page-shell { padding-right: 1rem; padding-left: 1rem; }
+            .room-search-form .form-control, .room-search-form .form-select,
+            .room-search-actions .btn { min-height: 48px; font-size: 1rem; }
+            .room-search-actions .btn { flex: 1 1 auto; }
+            .room-actions { width: 100%; }
+            .room-actions .btn { min-height: 44px; flex: 1 1 120px; display: inline-flex; align-items: center; justify-content: center; }
+            .btn:active { transform: translateY(1px); }
+            .kh-hero { padding: 1.25rem !important; }
+            .room-card .card-body { padding: 1.1rem; }
+            .free-window-row { align-items: stretch; }
+            .free-window-row .btn { min-height: 42px; }
+            .booking-summary > div { grid-template-columns: 1fr; gap: .15rem; }
+            .form-actions .btn { flex: 1 1 100%; }
+            .qr-actions .btn { flex: 1 1 auto; min-height: 44px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body, .page-shell { min-height: 0; background: #fff !important; }
+            .page-shell { width: 100%; max-width: none; padding: 0 !important; }
+            .qr-sign { border: 1px solid #999; box-shadow: none; }
+            .qr-sign-header { background: #fff !important; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark no-print">
+    <div class="container">
+        <a class="navbar-brand" href="{% if request.user.is_authenticated %}{% url 'room_list' %}{% else %}{% url 'home' %}{% endif %}">AIC Kijabe Hospital <span>Room Booking</span></a>
+        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+            {% if request.user.is_authenticated %}
+                {% if request.user.is_superuser or request.user.booking_approver %}
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'booking_approvals' %}">Review bookings</a>
+                {% endif %}
+                {% if request.user.is_superuser %}
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'management_home' %}">Manage system</a>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button class="btn btn-outline-light btn-sm" type="submit">Sign out</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<main class="container page-shell py-4 py-lg-5">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% block page_back %}{% endblock %}
+    {% block content %}{% endblock %}
+</main>
+
+<script>
+    document.addEventListener('click', function (event) {
+        const backLink = event.target.closest('[data-history-back]');
+        if (!backLink || !document.referrer) return;
+        try {
+            if (new URL(document.referrer).origin === window.location.origin) {
+                event.preventDefault();
+                window.history.back();
+            }
+        } catch (error) {
+            return;
+        }
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
